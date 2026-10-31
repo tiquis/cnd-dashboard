@@ -134,7 +134,7 @@ yield,N,P,K,Ca,Mg
 ...
 ```
 
-Missing values are dropped automatically. Column order is flexible — the tool detects nutrient columns from all numeric columns except `yield`.
+Rows with missing values, zero/negative values, or nutrient concentrations summing to 100 % or more are excluded before the analysis; the app reports how many rows (and which) were excluded and why. Ties in yield are broken by the row order of the file (documented convention; see the manuscript). A warning is shown when the high-yield subpopulation has fewer than 3(d+1) observations. Column order is flexible — the tool detects nutrient columns from all numeric columns except `yield`.
 
 ---
 

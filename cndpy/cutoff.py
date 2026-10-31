@@ -1,7 +1,7 @@
 import numpy as np
 import pandas as pd
 
-from .variance import cumulative_series
+from .variance import cumulative_series, sort_by_yield
 
 CubicFit = tuple[np.ndarray, float, np.ndarray, np.ndarray]  # (coeffs, r2, x_vals, y_vals)
 
@@ -65,6 +65,7 @@ def select_yield_cutoff(df: pd.DataFrame, cubic_fits: dict[str, CubicFit]) -> di
     Returns a dict: {
         'cutoff': float, 'best_n1': int, 'high_df': pd.DataFrame,
         'y_star_ref': float, 'used_fallback': bool, 'warning': str | None,
+        'small_n1': bool,
     }
     """
     cutoff_candidates = []
@@ -84,7 +85,7 @@ def select_yield_cutoff(df: pd.DataFrame, cubic_fits: dict[str, CubicFit]) -> di
         used_fallback = True
         warning = "No valid cubic inflection point found; using 75th percentile as fallback."
 
-    df_sorted_yields = df.sort_values('yield', ascending=False).reset_index(drop=True)
+    df_sorted_yields = sort_by_yield(df)
     n_obs = len(df_sorted_yields)
     yields_desc_arr = df_sorted_yields['yield'].values
 
@@ -98,6 +99,14 @@ def select_yield_cutoff(df: pd.DataFrame, cubic_fits: dict[str, CubicFit]) -> di
     cutoff = float(yields_desc_arr[best_n1 - 1])
     high_df = df_sorted_yields.iloc[:best_n1].copy()
 
+    # Minimum high-yield sample size 3(d+1) (manuscript, Step 5): warn, do not block.
+    d_plus_1 = len([c for c in df.columns if str(c).startswith('V_')])
+    small_n1 = d_plus_1 > 0 and best_n1 < 3 * d_plus_1
+    if small_n1:
+        msg = (f"High-yield subpopulation has n1 = {best_n1} < 3(d+1) = {3 * d_plus_1}; "
+               "the norms and the critical chi-square are provisional.")
+        warning = msg if warning is None else f"{warning} {msg}"
+
     return {
         'cutoff': cutoff,
         'best_n1': best_n1,
@@ -105,6 +114,7 @@ def select_yield_cutoff(df: pd.DataFrame, cubic_fits: dict[str, CubicFit]) -> di
         'y_star_ref': y_star_ref,
         'used_fallback': used_fallback,
         'warning': warning,
+        'small_n1': small_n1,
     }
 
 

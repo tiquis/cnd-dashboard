@@ -6,12 +6,12 @@ from scipy.stats import chi2
 from .norms import chisquare_goodness_of_fit
 
 _MARKER_STYLES = {
-    'fic(VN)':  dict(symbol='diamond',      color='navy',    size=9),
-    'fic(VP)':  dict(symbol='square',        color='magenta', size=9),
-    'fic(VK)':  dict(symbol='triangle-up',   color='gold',    size=10),
-    'fic(VCa)': dict(symbol='x',             color='teal',    size=9),
-    'fic(VMg)': dict(symbol='cross',         color='black',   size=9),
-    'fic(VR)':  dict(symbol='circle',        color='brown',   size=10),
+    'N':  dict(symbol='diamond',      color='navy',    size=9),
+    'P':  dict(symbol='square',        color='magenta', size=9),
+    'K':  dict(symbol='triangle-up',   color='gold',    size=10),
+    'Ca': dict(symbol='x',             color='teal',    size=9),
+    'Mg': dict(symbol='cross',         color='black',   size=9),
+    'R':  dict(symbol='circle',        color='brown',   size=10),
 }
 
 
@@ -28,13 +28,13 @@ def cumulative_variance_figure(
     cubic-fit overlay line (with equation annotation) on the representative
     `best_col` expression, and a vertical dashed cutoff line.
     """
-    nut_labels = {col: f'fic(V{col})' for col in nutrient_cols + ['R']}
+    nut_labels = {col: f'F<sub>i</sub><sup>C</sup>(V<sub>{col}</sub>)' for col in nutrient_cols + ['R']}
 
     fig = go.Figure()
 
     for col in nutrient_cols + ['R']:
         label = nut_labels[col]
-        ms = _MARKER_STYLES.get(label, dict(symbol='circle', color='gray', size=9))
+        ms = _MARKER_STYLES.get(col, dict(symbol='circle', color='gray', size=9))
         sub = cum_series_by_col.get(col)
         if sub is None or sub.empty:
             continue

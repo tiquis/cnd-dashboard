@@ -26,7 +26,6 @@ yield_unit = st.sidebar.text_input("Yield unit (e.g., t ha⁻¹, kg plant⁻¹, 
 
 if uploaded:
     df_raw = pd.read_csv(uploaded)
-    df_raw = df_raw.dropna(how='all')
 
     numeric_cols = df_raw.select_dtypes(include=np.number).columns.tolist()
     if 'yield' not in numeric_cols:
@@ -38,7 +37,17 @@ if uploaded:
         st.error("The CSV must contain at least 2 nutrient columns")
         st.stop()
 
-    df_raw = df_raw.dropna(subset=['yield'] + nutrient_cols)
+    # Data-validity rule (manuscript, Sec. 2.2): rows with missing values,
+    # zero/negative values or nutrient sum >= 100 % are excluded, and the
+    # user is told how many and which rows.
+    df_raw, validation_report = cndpy.validate_input(df_raw, nutrient_cols)
+    exclusion_msg = cndpy.describe_exclusions(validation_report)
+    if exclusion_msg:
+        st.warning(f"⚠️ {exclusion_msg}")
+        st.dataframe(validation_report['excluded'], use_container_width=True, hide_index=True)
+    if len(df_raw) < 6:
+        st.error("At least 6 valid observations are required for the cumulative variance ratio analysis.")
+        st.stop()
 
     st.success(f"✅ {len(df_raw)} valid observations loaded | Nutrients detected: {', '.join(nutrient_cols)}")
 
@@ -76,7 +85,7 @@ if uploaded:
             y_star = -b / (3 * a)
             in_range = xv.min() <= y_star <= xv.max()
             inf_rows.append({
-                'Nutrient': f'fic(V{col})',
+                'Nutrient': f'F_i^C(V_{col})',
                 'a (cubic)': round(a, 5),
                 'b (cubic)': round(b, 5),
                 'Y* = -b/(3a)': round(y_star, 3),

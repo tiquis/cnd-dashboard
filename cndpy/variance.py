@@ -1,6 +1,25 @@
 import numpy as np
 import pandas as pd
 
+from .validation import SRC_COL
+
+
+def sort_by_yield(df: pd.DataFrame) -> pd.DataFrame:
+    """Sort by decreasing yield with a deterministic tie-break.
+
+    Ties in yield are broken by the position of the observation in the
+    source file (column ``_src_order``, written by ``validate_input``),
+    earliest first. If that column is absent the sort is stable, i.e. ties
+    keep the order of ``df``. The result is therefore independent of the
+    sorting algorithm, but, by design, it does depend on the order of rows
+    in the input file (see the manuscript, Sec. 2.2 and 4.3).
+    """
+    if SRC_COL in df.columns:
+        out = df.sort_values(['yield', SRC_COL], ascending=[False, True], kind='mergesort')
+    else:
+        out = df.sort_values('yield', ascending=False, kind='mergesort')
+    return out.reset_index(drop=True)
+
 
 def get_cumulative_variance(df: pd.DataFrame, nutrient_cols: list[str]) -> pd.DataFrame:
     """
@@ -13,7 +32,7 @@ def get_cumulative_variance(df: pd.DataFrame, nutrient_cols: list[str]) -> pd.Da
     observation in the HIGH group (df_sorted.iloc[i], 0-indexed), matching
     Table 1 of Khiari (where the 5th iteration is labelled with 8.21 Mg ha-1).
     """
-    df_sorted = df.sort_values('yield', ascending=False).reset_index(drop=True)
+    df_sorted = sort_by_yield(df)
     n = len(df_sorted)
     results = []
     # i is the size of the HIGH group: starts at 2 (need ≥2 for variance),

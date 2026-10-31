@@ -1,5 +1,6 @@
 from .transform import compute_vx
-from .variance import get_cumulative_variance, cumulative_series
+from .validation import validate_input, describe_exclusions
+from .variance import get_cumulative_variance, cumulative_series, sort_by_yield
 from .cutoff import (
     fit_cubic_inflections,
     select_yield_cutoff,
@@ -15,9 +16,12 @@ from .diagnosis import compute_indices, rank_limiting_nutrients, most_limiting_n
 from .reports import build_pdf_report, build_excel_report
 from .plots import cumulative_variance_figure, chisquare_cdf_figure, diagnosis_bar_figure
 
-__version__ = "0.1.0"
+__version__ = "1.1.0"
 
 __all__ = [
+    "validate_input",
+    "describe_exclusions",
+    "sort_by_yield",
     "compute_vx",
     "get_cumulative_variance",
     "cumulative_series",

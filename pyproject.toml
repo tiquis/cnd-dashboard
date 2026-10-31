@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "cndpy"
-version = "0.1.0"
+version = "1.1.0"
 description = "Compositional Nutrient Diagnosis (CND) core library: clr transforms, Cate-Nelson yield-cutoff detection, CND norms, and diagnostic indices."
 readme = "README.md"
 requires-python = ">=3.9"
