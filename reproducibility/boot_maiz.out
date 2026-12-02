@@ -1,0 +1,37 @@
+##### maiz  B=2000 seed=20261029  valid resamples=2000
+-- mean_all: full-data cutoff=7.2786 n1=36 chi2=5.3481 (continuous reference 7.293)
+   cutoff  median[2.5,97.5]=7.12 [6.50, 7.79]  SD=0.336
+   n1      median[2.5,97.5]=39 [18, 51]  SD=8.84  P(n1<18)=0.025
+   chi2    median[2.5,97.5]=5.694 [3.452, 7.331]  SD=1.035
+   fallback(75th pct) used in 0.0% ; mean #admissible expressions=5.25
+   single-obs LOO: cutoff range 6.7-7.7 (SD 0.120), n1 range 20-46, distinct cutoffs=12
+-- mean_noR: full-data cutoff=7.1218 n1=38 chi2=5.5768 (continuous reference 7.191)
+   cutoff  median[2.5,97.5]=7.12 [6.46, 7.85]  SD=0.355
+   n1      median[2.5,97.5]=38 [16, 52]  SD=9.33  P(n1<18)=0.035
+   chi2    median[2.5,97.5]=5.577 [3.243, 7.491]  SD=1.092
+   fallback(75th pct) used in 0.0% ; mean #admissible expressions=5.25
+   single-obs LOO: cutoff range 6.9-7.8 (SD 0.089), n1 range 19-43, distinct cutoffs=7
+-- max: full-data cutoff=7.665 n1=21 chi2=3.7658 (continuous reference 7.701)
+   cutoff  median[2.5,97.5]=7.67 [6.94, 9.16]  SD=0.531
+   n1      median[2.5,97.5]=21 [3, 42]  SD=11.09  P(n1<18)=0.406
+   chi2    median[2.5,97.5]=3.766 [1.512, 6.059]  SD=1.260
+   fallback(75th pct) used in 0.0% ; mean #admissible expressions=5.25
+   single-obs LOO: cutoff range 7.4-8.8 (SD 0.239), n1 range 3-27, distinct cutoffs=19
+-- adopted rule: component-specific bootstrap 95% percentile intervals of the norms (full-data value in brackets)
+   V*_N  [+0.46098]  median +0.45757  95% [+0.41538, +0.49694]  half-width 0.0408
+   SD*_N  [+0.12458]  median +0.11835  95% [+0.09442, +0.13871]  half-width 0.0221
+   V*_P  [-1.69243]  median -1.68750  95% [-1.73192, -1.64760]  half-width 0.0422
+   SD*_P  [+0.11966]  median +0.12038  95% [+0.08861, +0.14670]  half-width 0.0290
+   V*_K  [-0.25086]  median -0.25354  95% [-0.29154, -0.21551]  half-width 0.0380
+   SD*_K  [+0.12509]  median +0.11153  95% [+0.06462, +0.15781]  half-width 0.0466
+   V*_Ca [-0.85930]  median -0.86576  95% [-0.89731, -0.83768]  half-width 0.0298
+   SD*_Ca [+0.08349]  median +0.08586  95% [+0.06194, +0.10865]  half-width 0.0234
+   V*_Mg [-1.69995]  median -1.68835  95% [-1.75168, -1.62265]  half-width 0.0645
+   SD*_Mg [+0.19610]  median +0.18296  95% [+0.14051, +0.22476]  half-width 0.0421
+   V*_R  [+4.04155]  median +4.04021  95% [+4.00325, +4.07281]  half-width 0.0348
+   SD*_R  [+0.09614]  median +0.09055  95% [+0.06716, +0.11424]  half-width 0.0235
+-- propagation to the original observations (adopted rule, B resamples):
+   mean agreement of balanced/imbalanced class with the full-data class = 0.859 (2.5-97.5%: [0.639 0.972])
+   observations classified the same way in < 80% of resamples: 22 of 72
+   share of observations whose component with the largest |I| equals the full-data one in >= 80% of resamples: 0.62
+-- tied yields kept together (adopted rule): cutoff median[2.5,97.5]=7.20 [6.55, 7.82]  n1 median[2.5,97.5]=37 [17, 50]  chi2 median=5.462 ; share of resamples with a different cutoff than file-order variant = 0.826

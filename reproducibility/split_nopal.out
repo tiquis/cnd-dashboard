@@ -1,0 +1,8 @@
+SYSTEMATIC alternate-rank split (phase 0): cutoffs 37.6 vs 31.4; n1 5 vs 8 (of 18); chi2 3.663 vs 4.909; |dV*| min 0.037 max 0.142; RMS 0.087
+SYSTEMATIC alternate-rank split (phase 1): cutoffs 31.4 vs 37.6; n1 8 vs 5 (of 18); chi2 4.909 vs 3.663; |dV*| min 0.037 max 0.142; RMS 0.087
+RANDOM stratified splits: 2000 repetitions, seed 20261029, halves of n=18
+ |cutoff A - cutoff B|: median 2.80 [2.5,97.5] [0.3 7.3] ; share > 3 units: 39.9%
+ cutoff (all halves): median 31.7 [29.7, 37.6]
+ n1 of a half: median 8 [5, 10]; share of halves with n1 < 3(d+1)=18: 100.0%
+ crit chi2: median 4.909 [3.663, 5.813]
+ RMS |dV*| between halves: median 0.061 [0.033, 0.096]; max |dV*|: median 0.105

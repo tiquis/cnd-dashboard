@@ -1,7 +1,7 @@
 import numpy as np
 import pandas as pd
 
-from .variance import cumulative_series, sort_by_yield
+from .variance import cumulative_series, get_cumulative_variance, sort_by_yield
 
 CubicFit = tuple[np.ndarray, float, np.ndarray, np.ndarray]  # (coeffs, r2, x_vals, y_vals)
 
@@ -48,40 +48,73 @@ def fit_cubic_inflections(
     return cubic_fits
 
 
-def select_yield_cutoff(df: pd.DataFrame, cubic_fits: dict[str, CubicFit]) -> dict:
+RULES = ("mean_all", "mean_noR", "max")
+RULE_LABELS = {
+    "mean_all": "Mean of all admissible inflection points (default)",
+    "mean_noR": "Mean of admissible inflection points, excluding the filling value",
+    "max": "Maximum admissible inflection point (Khiari et al., 2001)",
+}
+
+
+def admissible_inflections(cubic_fits: dict[str, CubicFit]) -> dict[str, float]:
+    """Inflection points Y* = -b/(3a) that are admissible ("in context").
+
+    A nutrient expression is admissible when its Y* lies inside the range of
+    yield values attached to the iterations of its own cumulative function,
+    [min(x_vals), max(x_vals)]; all other expressions are extrapolations and
+    are excluded from every cutoff rule.
+    """
+    out: dict[str, float] = {}
+    for col, (coeffs, _r2_fit, x_vals, _y_vals) in cubic_fits.items():
+        a, b = coeffs[0], coeffs[1]
+        y_star = -b / (3 * a)
+        if x_vals.min() <= y_star <= x_vals.max():
+            out[col] = float(y_star)
+    return out
+
+
+def select_yield_cutoff(
+    df: pd.DataFrame, cubic_fits: dict[str, CubicFit], rule: str = "mean_all"
+) -> dict:
     """Map the cubic-fit inflection points (Eq. [12]: Y* = -b/(3a)) to a
     discrete Cate-Nelson yield cutoff.
 
-    A nutrient expression is a valid ("in-context") candidate when its
-    inflection point falls inside its own observed yield range; nutrients
-    whose Y* extrapolates outside the data are excluded ("out of context",
-    Magallanes-Quintanar et al., 2004).
+    Admissible candidates are defined in ``admissible_inflections``. The
+    continuous reference ``y_star_ref`` depends on ``rule``:
 
-    The reference cutoff y_star_ref is the MEAN of all in-context Y*
-    candidates — not the single highest one — reproducing the empirical
-    method actually used in Magallanes-Quintanar et al. (2004) rather than
-    the literal single-maximum rule in Khiari et al. (2001).
+    * ``mean_all`` (default): mean of all admissible Y* (the working method of
+      Magallanes-Quintanar et al., 2004);
+    * ``mean_noR``: the same mean without the filling-value expression;
+    * ``max``: the largest admissible Y* (literal rule of Khiari et al., 2001).
+
+    ``y_star_ref`` is mapped to the discrete cutoff: the highest observed yield
+    that does not exceed it. The high-yield subpopulation contains EVERY
+    observation with yield >= cutoff, so observations that share the cutoff
+    yield are never split between the two groups (v1.2.0; earlier versions
+    could split tied observations at the cutoff).
 
     Returns a dict: {
-        'cutoff': float, 'best_n1': int, 'high_df': pd.DataFrame,
-        'y_star_ref': float, 'used_fallback': bool, 'warning': str | None,
-        'small_n1': bool,
+        'cutoff', 'best_n1', 'high_df', 'y_star_ref', 'used_fallback',
+        'warning', 'small_n1', 'rule', 'candidates', 'n2'
     }
     """
-    cutoff_candidates = []
-    for coeffs, _r2_fit, x_vals, _y_vals in cubic_fits.values():
-        a, b = coeffs[0], coeffs[1]
-        y_star = -b / (3 * a)
-        y_min, y_max = x_vals.min(), x_vals.max()
-        if y_min <= y_star <= y_max:
-            cutoff_candidates.append(y_star)
+    if rule not in RULES:
+        raise ValueError(f"rule must be one of {RULES}, got {rule!r}")
+
+    candidates = admissible_inflections(cubic_fits)
+    if rule == "mean_noR":
+        used = {k: v for k, v in candidates.items() if k != "R"}
+    elif rule == "max":
+        used = {max(candidates, key=candidates.get): max(candidates.values())} if candidates else {}
+    else:
+        used = dict(candidates)
 
     warning = None
     used_fallback = False
-    if cutoff_candidates:
-        y_star_ref = float(np.mean(cutoff_candidates))
+    if used:
+        y_star_ref = float(np.mean(list(used.values())))
     else:
-        y_star_ref = df['yield'].quantile(0.75)
+        y_star_ref = float(df['yield'].quantile(0.75))
         used_fallback = True
         warning = "No valid cubic inflection point found; using 75th percentile as fallback."
 
@@ -89,15 +122,22 @@ def select_yield_cutoff(df: pd.DataFrame, cubic_fits: dict[str, CubicFit]) -> di
     n_obs = len(df_sorted_yields)
     yields_desc_arr = df_sorted_yields['yield'].values
 
-    best_n1 = n_obs - 2   # fallback: largest valid group
+    boundary_idx = n_obs - 3   # fallback: lowest cutoff that leaves >= 2 low-yield rows
     for n1 in range(2, n_obs - 1):
-        boundary = yields_desc_arr[n1 - 1]
-        if boundary <= y_star_ref:
-            best_n1 = n1
-            break   # first match is the one with the highest boundary <= Y*
+        if yields_desc_arr[n1 - 1] <= y_star_ref:
+            boundary_idx = n1 - 1   # first match = highest boundary <= Y*
+            break
 
-    cutoff = float(yields_desc_arr[best_n1 - 1])
+    cutoff = float(yields_desc_arr[boundary_idx])
+    # All observations with yield >= cutoff form the high-yield group
+    # (tied observations are kept together).
+    best_n1 = int((yields_desc_arr >= cutoff).sum())
     high_df = df_sorted_yields.iloc[:best_n1].copy()
+    n2 = n_obs - best_n1
+    if n2 < 2:
+        msg = (f"Only {n2} observation(s) fall below the cutoff because of tied yields; "
+               "the low-yield group is too small for a reliable critical value.")
+        warning = msg if warning is None else f"{warning} {msg}"
 
     # Minimum high-yield sample size 3(d+1) (manuscript, Step 5): warn, do not block.
     d_plus_1 = len([c for c in df.columns if str(c).startswith('V_')])
@@ -115,7 +155,82 @@ def select_yield_cutoff(df: pd.DataFrame, cubic_fits: dict[str, CubicFit]) -> di
         'used_fallback': used_fallback,
         'warning': warning,
         'small_n1': small_n1,
+        'rule': rule,
+        'candidates': candidates,
+        'n2': n2,
     }
+
+
+def compare_cutoff_rules(df: pd.DataFrame, cubic_fits: dict[str, CubicFit]) -> pd.DataFrame:
+    """Cutoff, n1 and critical chi-square under each of the three rules, computed
+    from the same cubic fits (Report Table 4 and the sensitivity panel)."""
+    from .norms import critical_chi_square
+
+    n = len(df)
+    d_plus_1 = len([c for c in df.columns if str(c).startswith('V_')])
+    rows = []
+    for rule in RULES:
+        res = select_yield_cutoff(df, cubic_fits, rule=rule)
+        crit = float(critical_chi_square(1 - res['best_n1'] / n, d_plus_1)) if d_plus_1 else float('nan')
+        rows.append({
+            'Rule': rule,
+            'Description': RULE_LABELS[rule],
+            'Y*_ref': round(res['y_star_ref'], 3),
+            'Cutoff': res['cutoff'],
+            'n1': res['best_n1'],
+            'n1/n (%)': round(100 * res['best_n1'] / n, 1),
+            'Critical chi2': round(crit, 4),
+            'Provisional (n1 < 3(d+1))': bool(res['small_n1']),
+        })
+    return pd.DataFrame(rows)
+
+
+def tie_sensitivity(
+    df: pd.DataFrame, nutrient_cols: list[str], rule: str = "mean_all"
+) -> pd.DataFrame:
+    """Re-run the cutoff selection under three conventions for tied yields:
+    the recorded file order (the default), the reversed file order, and
+    partitions that keep tied yields together (permutation invariant).
+
+    ``df`` is the output of ``compute_vx`` (with the ``_src_order`` column
+    written by ``validate_input`` when available). Returns one row per
+    scenario; if no yield value is repeated all rows are identical.
+    """
+    from .norms import critical_chi_square
+
+    n = len(df)
+    d_plus_1 = len([c for c in df.columns if str(c).startswith('V_')])
+    has_ties = bool(df['yield'].duplicated().any())
+    scenarios = {
+        'recorded file order': (df, 'file_order'),
+        'reversed file order': (_reverse_order(df), 'file_order'),
+        'tied yields kept together': (df, 'together'),
+    }
+    rows = []
+    for name, (d_in, policy) in scenarios.items():
+        var_df = get_cumulative_variance(d_in, nutrient_cols, tie_policy=policy)
+        fits = fit_cubic_inflections(var_df, nutrient_cols)
+        res = select_yield_cutoff(d_in, fits, rule=rule)
+        crit = float(critical_chi_square(1 - res['best_n1'] / n, d_plus_1))
+        rows.append({
+            'Convention': name,
+            'Tied yields in data': has_ties,
+            'Cutoff': res['cutoff'],
+            'n1': res['best_n1'],
+            'Critical chi2': round(crit, 4),
+        })
+    return pd.DataFrame(rows)
+
+
+def _reverse_order(df: pd.DataFrame) -> pd.DataFrame:
+    from .validation import SRC_COL
+
+    out = df.copy()
+    if SRC_COL in out.columns:
+        out[SRC_COL] = out[SRC_COL].max() - out[SRC_COL]
+    else:
+        out = out.iloc[::-1].reset_index(drop=True)
+    return out
 
 
 def select_representative_column(cubic_fits: dict[str, CubicFit], y_star_ref: float) -> str | None:

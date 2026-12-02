@@ -18,16 +18,39 @@ def compute_indices(
     duplicated code paths (full-report indices and real-time diagnosis).
     """
     indices_df = df_vx.copy()
+    missing = [k for col in nutrient_cols + ['R'] for k in (f'V_{col}', f'SD_{col}') if k not in norms]
+    if missing:
+        raise KeyError(f"Norms are missing for: {', '.join(missing)}")
+    bad_sd = [col for col in nutrient_cols + ['R']
+              if not np.isfinite(norms[f'SD_{col}']) or norms[f'SD_{col}'] <= 0]
+    if bad_sd:
+        raise ValueError(
+            "Zero, negative or undefined standard deviation in the norms for: "
+            + ", ".join(bad_sd) + ". Indices cannot be computed."
+        )
     for col in nutrient_cols + ['R']:
         vcol = f'V_{col}'
-        v_star = norms.get(f'V_{col}', 0)
-        sd = norms.get(f'SD_{col}', 0.1)
-        indices_df[f'I_{col}'] = (indices_df[vcol] - v_star) / sd if sd != 0 else np.nan
+        indices_df[f'I_{col}'] = (indices_df[vcol] - norms[f'V_{col}']) / norms[f'SD_{col}']
 
     i_cols = [f'I_{col}' for col in nutrient_cols + ['R']]
     indices_df['CND_r2'] = (indices_df[i_cols] ** 2).sum(axis=1)
     indices_df['Balanced'] = indices_df['CND_r2'] < critical_r2
     return indices_df
+
+
+def compositional_center(norms: dict[str, float], nutrient_cols: list[str]) -> dict[str, float]:
+    """Composition (% of dry matter) whose clr coordinates equal the norms V*_X.
+
+    This is the inverse clr (closure of exp(V*_X), scaled to 100 %) and is the
+    compositional centre of the reference subpopulation. Its imbalance index is
+    zero up to the rounding of the stored norms. It is NOT the arithmetic mean
+    of the raw concentrations, because the clr transformation is nonlinear.
+    Returns {nutrient: percent, ..., 'R': percent}.
+    """
+    comps = nutrient_cols + ['R']
+    expv = np.exp([norms[f'V_{c}'] for c in comps])
+    pct = 100 * expv / expv.sum()
+    return dict(zip(comps, (float(x) for x in pct)))
 
 
 def rank_limiting_nutrients(indices_row: pd.Series, nutrient_cols: list[str]) -> str:
@@ -41,6 +64,15 @@ def rank_limiting_nutrients(indices_row: pd.Series, nutrient_cols: list[str]) ->
     i_cols = [f'I_{col}' for col in nutrient_cols + ['R']]
     order = np.argsort([abs(indices_row[ic]) for ic in i_cols])[::-1]
     return ' > '.join(names[k] for k in order)
+
+
+def largest_deviation_nutrient(indices_df: pd.DataFrame, nutrient_cols: list[str]) -> pd.Series:
+    """Component with the largest standardized deviation |I_X| (per row).
+
+    This is a statistical statement about distance from the norms, not an
+    established deficiency and not a prediction of fertilizer response.
+    """
+    return most_limiting_nutrient(indices_df, nutrient_cols)
 
 
 def most_limiting_nutrient(indices_df: pd.DataFrame, nutrient_cols: list[str]) -> pd.Series:

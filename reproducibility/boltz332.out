@@ -1,0 +1,12 @@
+n = 332
+N R2 = 0.99470 inflection Y* = 12.48
+P R2 = 0.99527 inflection Y* = 27.87
+K R2 = 0.98950 inflection Y* = 4.78
+Ca R2 = 0.99416 inflection Y* = -8.57
+Mg R2 = 0.99479 inflection Y* = 30.61
+valid 2000 of 2000
+N bootstrap 95% percentile CI R2: [0.9784, 0.9966]
+P bootstrap 95% percentile CI R2: [0.9216, 0.9970]
+K bootstrap 95% percentile CI R2: [0.9657, 0.9944]
+Ca bootstrap 95% percentile CI R2: [0.7505, 0.9966]
+Mg bootstrap 95% percentile CI R2: [0.2527, 0.9969]

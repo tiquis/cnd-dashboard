@@ -1,0 +1,6 @@
+##### maiz: whole-procedure null simulation, B=1000 valid of 1000, seed 20261029
+   (compositions ~ multivariate normal in clr space with the sample mean and covariance; yields randomly permuted among observations)
+   KS D: observed 0.1354; null median 0.1337 [2.5%, 97.5%] = [0.0723, 0.2437]; simulated upper-tail p = 0.4775
+   AD A2: observed 2.3211; null median 2.7260 [2.5%, 97.5%] = [0.6446, 10.9557]; simulated upper-tail p = 0.5984
+   ECDF R2: observed 0.9886; null median 0.9854 [2.5%, 97.5%] = [0.9466, 0.9953]; simulated lower-tail p = 0.6623
+   share classified balanced: observed 0.556; null median 0.528 [0.277, 0.681] (nominal n1/n at each simulated n1: mean 0.478)

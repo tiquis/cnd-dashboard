@@ -1,0 +1,24 @@
+===== nopal: n=36, full-data cutoff 34.2, n1=14
+-- full-data yield labels (manuscript): high 6/14=42.9%  low 9/22=40.9%  diff=+1.9 pp [-27.6, +32.2]  Fisher p=1.000  permutation p=1.000
+   LOO r2 median(IQR) high 5.06 (3.10-12.32) low 6.51 (2.46-15.98); Mann-Whitney U=146.0, p=0.808; rank-biserial=-0.052 (negative = high-yield group tends to have the SMALLER r2)
+   2x2 table [[bal, not bal]]: high [6,8], low [9,13]
+-- training-only yield thresholds: high 5/13=38.5%  low 10/23=43.5%  diff=-5.0 pp [-33.6, +26.5]  Fisher p=1.000  permutation p=1.000
+   LOO r2 median(IQR) high 5.16 (3.34-14.33) low 5.79 (2.59-15.32); Mann-Whitney U=150.0, p=1.000; rank-biserial=+0.003 (negative = high-yield group tends to have the SMALLER r2)
+   2x2 table [[bal, not bal]]: high [5,8], low [10,13]
+-- full-data labels, df = d (5): high 4/14=28.6%  low 7/22=31.8%  diff=-3.2 pp [-30.1, +27.1]  Fisher p=1.000  permutation p=1.000
+   LOO r2 median(IQR) high 5.06 (3.10-12.32) low 6.51 (2.46-15.98); Mann-Whitney U=146.0, p=0.808; rank-biserial=-0.052 (negative = high-yield group tends to have the SMALLER r2)
+   2x2 table [[bal, not bal]]: high [4,10], low [7,15]
+   training cutoffs range 30.60-39.00; n1 range 4-18; labels differ between full-data and training-only for 1 of 36 observations
+   full-data classification: df=6 crit 4.4867 -> balanced 18/36; df=5 crit 3.5814 -> balanced 14/36; observations whose class changes: 4
+===== maiz: n=72, full-data cutoff 7.2786, n1=36
+-- full-data yield labels (manuscript): high 17/36=47.2%  low 18/36=50.0%  diff=-2.8 pp [-24.5, +19.4]  Fisher p=1.000  permutation p=1.000
+   LOO r2 median(IQR) high 5.37 (3.12-9.15) low 5.18 (3.08-9.07); Mann-Whitney U=641.0, p=0.942; rank-biserial=-0.011 (negative = high-yield group tends to have the SMALLER r2)
+   2x2 table [[bal, not bal]]: high [17,19], low [18,18]
+-- training-only yield thresholds: high 17/36=47.2%  low 18/36=50.0%  diff=-2.8 pp [-24.5, +19.4]  Fisher p=1.000  permutation p=1.000
+   LOO r2 median(IQR) high 5.37 (3.12-9.15) low 5.18 (3.08-9.07); Mann-Whitney U=641.0, p=0.942; rank-biserial=-0.011 (negative = high-yield group tends to have the SMALLER r2)
+   2x2 table [[bal, not bal]]: high [17,19], low [18,18]
+-- full-data labels, df = d (5): high 14/36=38.9%  low 15/36=41.7%  diff=-2.8 pp [-24.2, +19.0]  Fisher p=1.000  permutation p=1.000
+   LOO r2 median(IQR) high 5.37 (3.12-9.15) low 5.18 (3.08-9.07); Mann-Whitney U=641.0, p=0.942; rank-biserial=-0.011 (negative = high-yield group tends to have the SMALLER r2)
+   2x2 table [[bal, not bal]]: high [14,22], low [15,21]
+   training cutoffs range 6.70-7.67; n1 range 20-46; labels differ between full-data and training-only for 0 of 72 observations
+   full-data classification: df=6 crit 5.3481 -> balanced 40/72; df=5 crit 4.3515 -> balanced 30/72; observations whose class changes: 10

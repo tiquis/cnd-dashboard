@@ -1,0 +1,84 @@
+############ nopal  n=36  d+1=6
+-- descriptive statistics (raw data; nutrients in % of dry matter)
+   yield mean 30.5528  SD 8.6845  min 12.9000  max 52.0000  CV 28.4%
+   N     mean 0.9174  SD 0.1191  min 0.6127  max 1.1724  CV 13.0%
+   P     mean 0.3226  SD 0.0317  min 0.2576  max 0.3729  CV 9.8%
+   K     mean 4.4284  SD 0.8350  min 2.0619  max 6.0867  CV 18.9%
+   Ca    mean 4.0976  SD 0.6908  min 2.7585  max 5.9131  CV 16.9%
+   Mg    mean 1.3729  SD 0.2354  min 0.9840  max 1.9510  CV 17.1%
+   yields tied: 2 observations ([np.float64(31.3)])
+-- cubic fits (full precision) and admissible inflection points; iteration yield range 19.4-52.0; observed range 12.9-52.0
+   V_N  a=-1.8528e-03 b=+0.21105 c=-10.4315 d=+235.462  R2=0.988  Y*=37.970  admissible  (33 regression points)
+   V_P  a=+7.7705e-05 b=-0.05842 c=+1.7250 d=+87.469  R2=0.992  Y*=250.587  EXCLUDED (extrapolated)  (33 regression points)
+   V_K  a=+2.7239e-04 b=-0.06405 c=+1.1843 d=+100.441  R2=0.983  Y*=78.377  EXCLUDED (extrapolated)  (33 regression points)
+   V_Ca a=+3.4134e-03 b=-0.41889 c=+13.2497 d=-25.249  R2=0.993  Y*=40.906  admissible  (33 regression points)
+   V_Mg a=+5.8572e-03 b=-0.61421 c=+17.0919 d=-42.150  R2=0.992  Y*=34.955  admissible  (33 regression points)
+   V_R  a=-4.0689e-05 b=+0.00281 c=-0.1260 d=+101.745  R2=0.971  Y*=23.053  admissible  (33 regression points)
+   continuous reference Y*_ref=34.2211  discrete cutoff=34.2  n1=14  crit=4.4867
+-- agreement with published norms (dashboard minus published)
+   N  V* -1.14870 vs -1.13336 |d|=0.0153 ; SD* 0.08055 vs 0.0766 |d|=0.0039
+   P  V* -2.25402 vs -2.26110 |d|=0.0071 ; SD* 0.10347 vs 0.1093 |d|=0.0058
+   K  V* +0.36933 vs +0.36715 |d|=0.0022 ; SD* 0.21553 vs 0.2329 |d|=0.0174
+   Ca V* +0.36960 vs +0.37021 |d|=0.0006 ; SD* 0.09937 vs 0.1047 |d|=0.0053
+   Mg V* -0.72992 vs -0.72570 |d|=0.0042 ; SD* 0.13083 vs 0.1413 |d|=0.0105
+   R  V* +3.39372 vs +3.38281 |d|=0.0109 ; SD* 0.08532 vs 0.0833 |d|=0.0020
+   V*: RMSE=0.0084 MAE=0.0067 Lin CCC=0.99999  (range of published V*: -2.261 to +3.383; mean abs 1.373)
+   SD*: RMSE=0.0091 MAE=0.0075 Lin CCC=0.9833
+-- full-data classification: balanced 18/36; high-yield group n1=14
+   2x2 (rows high/low yield; columns balanced/imbalanced): high [9,5]  low [9,13]
+   r2 high-yield group: median 3.44 IQR 2.60-5.68; mean 5.5717 (theory (d+1)(n1-1)/n1 = 5.5714)
+   r2 low-yield group:  median 5.74 IQR 2.51-14.94; mean 8.22
+   high-yield observations with r2 >= critical (classified imbalanced): 5 of 14
+   weighted zero-sum check: max |sum SD*_X I_X| = 1.00e-05 ; mean |sum I_X| = 0.706
+   among 18 imbalanced observations, component with largest |I| (positive/negative sign):
+     N : 6  (+ 2, - 4)
+     P : 2  (+ 1, - 1)
+     K : 1  (+ 0, - 1)
+     Ca: 5  (+ 0, - 5)
+     Mg: 2  (+ 0, - 2)
+     R : 2  (+ 1, - 1)
+   Kolmogorov-Smirnov: statistic 0.1926, Monte Carlo p = 0.1259 (19999 samples); exact KS p = 0.1210
+   Anderson-Darling: statistic 4.3659, Monte Carlo p = 0.0049 (19999 samples)
+   ECDF-vs-CDF R2 = 0.9520
+############ maiz  n=72  d+1=6
+-- descriptive statistics (raw data; nutrients in % of dry matter)
+   yield mean 7.1218  SD 0.9965  min 5.1170  max 9.5970  CV 14.0%
+   N     mean 2.6376  SD 0.1544  min 2.3000  max 2.9700  CV 5.9%
+   P     mean 0.3096  SD 0.0466  min 0.2000  max 0.3700  CV 15.0%
+   K     mean 1.2939  SD 0.2085  min 0.7200  max 1.7500  CV 16.1%
+   Ca    mean 0.6904  SD 0.0887  min 0.4600  max 0.9300  CV 12.8%
+   Mg    mean 0.3115  SD 0.0773  min 0.1700  max 0.5200  CV 24.8%
+   yields tied: 2 observations ([np.float64(6.461)])
+-- cubic fits (full precision) and admissible inflection points; iteration yield range 5.3-9.6; observed range 5.1-9.6
+   V_N  a=+2.9139e+00 b=-62.48267 c=+409.4047 d=-746.211  R2=0.993  Y*=7.148  admissible  (69 regression points)
+   V_P  a=+4.2435e+00 b=-95.72420 c=+683.1207 d=-1471.264  R2=0.987  Y*=7.519  admissible  (69 regression points)
+   V_K  a=-3.2530e-01 b=+1.77157 c=+9.7206 d=+46.293  R2=0.988  Y*=1.815  EXCLUDED (extrapolated)  (69 regression points)
+   V_Ca a=+1.5112e+00 b=-31.99322 c=+204.1504 d=-307.052  R2=0.995  Y*=7.057  admissible  (69 regression points)
+   V_Mg a=+2.0869e+00 b=-44.08267 c=+276.3616 d=-435.016  R2=0.992  Y*=7.041  admissible  (69 regression points)
+   V_R  a=+3.0228e-01 b=-6.98364 c=+36.4651 d=+61.983  R2=0.985  Y*=7.701  admissible  (69 regression points)
+   continuous reference Y*_ref=7.2932  discrete cutoff=7.2786  n1=36  crit=5.3481
+-- agreement with published norms (dashboard minus published)
+   N  V* +0.46098 vs +0.46200 |d|=0.0010 ; SD* 0.12458 vs 0.1170 |d|=0.0076
+   P  V* -1.69243 vs -1.69000 |d|=0.0024 ; SD* 0.11966 vs 0.1190 |d|=0.0007
+   K  V* -0.25086 vs -0.25900 |d|=0.0081 ; SD* 0.12509 vs 0.0970 |d|=0.0281
+   Ca V* -0.85930 vs -0.86600 |d|=0.0067 ; SD* 0.08349 vs 0.0870 |d|=0.0035
+   Mg V* -1.69995 vs -1.68600 |d|=0.0140 ; SD* 0.19610 vs 0.1760 |d|=0.0201
+   R  V* +4.04155 vs +4.04000 |d|=0.0015 ; SD* 0.09614 vs 0.0910 |d|=0.0051
+   V*: RMSE=0.0072 MAE=0.0056 Lin CCC=0.99999  (range of published V*: -1.690 to +4.040; mean abs 1.500)
+   SD*: RMSE=0.0147 MAE=0.0108 Lin CCC=0.9053
+-- full-data classification: balanced 40/72; high-yield group n1=36
+   2x2 (rows high/low yield; columns balanced/imbalanced): high [20,16]  low [20,16]
+   r2 high-yield group: median 4.75 IQR 2.69-7.52; mean 5.8333 (theory (d+1)(n1-1)/n1 = 5.8333)
+   r2 low-yield group:  median 4.90 IQR 3.11-8.06; mean 6.61
+   high-yield observations with r2 >= critical (classified imbalanced): 16 of 36
+   weighted zero-sum check: max |sum SD*_X I_X| = 1.00e-05 ; mean |sum I_X| = 0.753
+   among 32 imbalanced observations, component with largest |I| (positive/negative sign):
+     N : 5  (+ 0, - 5)
+     P : 4  (+ 0, - 4)
+     K : 3  (+ 0, - 3)
+     Ca: 10  (+ 3, - 7)
+     Mg: 7  (+ 2, - 5)
+     R : 3  (+ 1, - 2)
+   Kolmogorov-Smirnov: statistic 0.1354, Monte Carlo p = 0.1310 (19999 samples); exact KS p = 0.1302
+   Anderson-Darling: statistic 2.3211, Monte Carlo p = 0.0621 (19999 samples)
+   ECDF-vs-CDF R2 = 0.9886

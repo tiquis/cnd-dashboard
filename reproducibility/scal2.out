@@ -1,0 +1,13 @@
+platform: Linux-6.18.44-fc-v880-x86_64-with-glibc2.39; python 3.13.18; numpy 2.5.3; pandas 3.0.5; scipy 1.18.1; CPU: Intel(R) Xeon(R) Processor @ 2.10GHz x 2
+n=   36 reps=7 median=   0.03s range=[0.02,0.03] peak(py)=   0.2 MB
+n=   72 reps=7 median=   0.04s range=[0.04,0.04] peak(py)=   0.4 MB
+n=  100 reps=7 median=   0.05s range=[0.05,0.11] peak(py)=   0.5 MB
+n=  250 reps=5 median=   0.12s range=[0.10,0.13] peak(py)=   0.9 MB
+n=  500 reps=5 median=   0.21s range=[0.20,0.22] peak(py)=   1.5 MB
+n= 1000 reps=5 median=   0.47s range=[0.40,0.63] peak(py)=   2.1 MB
+n= 2000 reps=3 median=   0.99s range=[0.96,1.03] peak(py)=   4.3 MB
+n= 4000 reps=3 median=   2.04s range=[2.01,2.06] peak(py)=   8.4 MB
+n= 8000 reps=3 median=   4.92s range=[4.66,5.20] peak(py)=  16.9 MB
+36-1000 exponent 0.87
+36-8000 exponent 0.98
+1000-8000 exponent 1.12

@@ -1,0 +1,19 @@
+##### nopal: n=36; full-data cutoff 34.2 (continuous 34.221), n1=14, chi2=4.4867
+-- multiplicative noise on the nutrient concentrations (yield unperturbed): X* = X (1 + s e), e ~ N(0,1)
+   independent per cell, s=2%: runs=500 cutoff(discrete) median [2.5,97.5] = 36.5 [29.7, 42.2] ; continuous reference median [29.9, 42.3] ; n1 median 11 [3, 20] ; chi2 median 3.869 [2.033, 5.813] ; distinct discrete cutoffs 20
+   independent per cell, s=5%: runs=500 cutoff(discrete) median [2.5,97.5] = 34.2 [29.7, 39.4] ; continuous reference median [29.8, 39.4] ; n1 median 14 [4, 20] ; chi2 median 4.487 [2.312, 5.813] ; distinct discrete cutoffs 21
+   systematic per nutrient (one e per nutrient and run), s=2%: runs=500 cutoff(discrete) median [2.5,97.5] = 34.2 [31.7, 34.2] ; continuous reference median [34, 34.4] ; n1 median 14 [14, 15] ; chi2 median 4.487 [4.487, 4.696] ; distinct discrete cutoffs 2
+   systematic per nutrient (one e per nutrient and run), s=5%: runs=500 cutoff(discrete) median [2.5,97.5] = 34.2 [31.7, 34.2] ; continuous reference median [33.6, 34.6] ; n1 median 14 [14, 15] ; chi2 median 4.487 [4.487, 4.696] ; distinct discrete cutoffs 3
+-- missing completely at random in the nutrient cells; incomplete rows deleted (validate_input)
+   rate 2%: rows kept median 33 [29, 36] of 36 (expected 32.5 under independent missingness)
+   rate 2%: runs=500 cutoff(discrete) median [2.5,97.5] = 35 [29.1, 39] ; continuous reference median [29.7, 39.8] ; n1 median 12 [4, 18] ; chi2 median 4.370 [2.406, 5.797] ; distinct discrete cutoffs 19
+   rate 5%: rows kept median 28 [22, 32] of 36 (expected 27.9 under independent missingness)
+   rate 5%: runs=500 cutoff(discrete) median [2.5,97.5] = 33 [28.5, 39.2] ; continuous reference median [29.7, 39.5] ; n1 median 11 [4, 17] ; chi2 median 4.455 [2.577, 6.277] ; distinct discrete cutoffs 21
+   rate 10%: rows kept median 21 [16, 26] of 36 (expected 21.3 under independent missingness)
+   rate 10%: runs=500 cutoff(discrete) median [2.5,97.5] = 31.7 [27.8, 39.4] ; continuous reference median [28.8, 40.1] ; n1 median 9 [3, 14] ; chi2 median 4.696 [2.728, 6.511] ; distinct discrete cutoffs 25
+-- convergence: random subsamples without replacement (B = 300 per size)
+   n= 15: cutoff median 31.7 IQR 3.95 95% width 13; n1 median 6 [3, 11]; chi2 95% [3.07, 7.63] width 4.56
+   n= 20: cutoff median 31.7 IQR 3.6 95% width 10.8; n1 median 8 [3, 12]; chi2 95% [2.66, 6.21] width 3.55
+   n= 25: cutoff median 31.7 IQR 3.6 95% width 10.9; n1 median 10 [3, 15]; chi2 95% [2.40, 6.21] width 3.82
+   n= 30: cutoff median 34.2 IQR 4.8 95% width 10.7; n1 median 11 [4, 17]; chi2 95% [2.52, 5.91] width 3.39
+   n= 34: cutoff median 35 IQR 1.8 95% width 8.4; n1 median 12 [4, 17]; chi2 95% [2.37, 5.35] width 2.97

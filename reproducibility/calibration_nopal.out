@@ -1,0 +1,6 @@
+##### nopal: whole-procedure null simulation, B=1000 valid of 1000, seed 20261029
+   (compositions ~ multivariate normal in clr space with the sample mean and covariance; yields randomly permuted among observations)
+   KS D: observed 0.1926; null median 0.1726 [2.5%, 97.5%] = [0.0960, 0.3391]; simulated upper-tail p = 0.3746
+   AD A2: observed 4.3659; null median 2.3146 [2.5%, 97.5%] = [0.4879, 12.4696]; simulated upper-tail p = 0.2128
+   ECDF R2: observed 0.9520; null median 0.9745 [2.5%, 97.5%] = [0.8952, 0.9914]; simulated lower-tail p = 0.1548
+   share classified balanced: observed 0.500; null median 0.472 [0.222, 0.694] (nominal n1/n at each simulated n1: mean 0.436)

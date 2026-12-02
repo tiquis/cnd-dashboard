@@ -24,6 +24,15 @@ uploaded = st.sidebar.file_uploader("CSV file with columns: yield + nutrient col
 
 yield_unit = st.sidebar.text_input("Yield unit (e.g., t ha⁻¹, kg plant⁻¹, Mg ha⁻¹)", value="t ha⁻¹")
 
+rule = st.sidebar.selectbox(
+    "Cutoff rule",
+    options=list(cndpy.RULES),
+    index=0,
+    format_func=lambda r: cndpy.RULE_LABELS[r],
+    help="The default is the mean-based rule used in the manuscript. All three rules are "
+         "compared side by side in Tab 1 and in the report (Table 4a).",
+)
+
 if uploaded:
     df_raw = pd.read_csv(uploaded)
 
@@ -33,9 +42,12 @@ if uploaded:
         st.stop()
 
     nutrient_cols = [col for col in numeric_cols if col != 'yield']
-    if len(nutrient_cols) < 2:
-        st.error("The CSV must contain at least 2 nutrient columns")
+    if len(nutrient_cols) < cndpy.MIN_NUTRIENTS:
+        st.error(f"The CSV must contain at least {cndpy.MIN_NUTRIENTS} numeric nutrient columns "
+                 "(concentrations in % of dry matter). Any number d >= 2 is accepted; the manuscript "
+                 "tests d = 2 and d = 5.")
         st.stop()
+    n_input = len(df_raw)
 
     # Data-validity rule (manuscript, Sec. 2.2): rows with missing values,
     # zero/negative values or nutrient sum >= 100 % are excluded, and the
@@ -45,38 +57,58 @@ if uploaded:
     if exclusion_msg:
         st.warning(f"⚠️ {exclusion_msg}")
         st.dataframe(validation_report['excluded'], use_container_width=True, hide_index=True)
-    if len(df_raw) < 6:
-        st.error("At least 6 valid observations are required for the cumulative variance ratio analysis.")
+    if len(df_raw) < cndpy.MIN_VALID_ROWS:
+        st.error(f"At least {cndpy.MIN_VALID_ROWS} valid observations are required for the "
+                 "cumulative variance ratio analysis.")
         st.stop()
 
-    st.success(f"✅ {len(df_raw)} valid observations loaded | Nutrients detected: {', '.join(nutrient_cols)}")
+    st.success(
+        f"✅ {n_input} rows read, {len(df_raw)} valid, {n_input - len(df_raw)} excluded | "
+        f"Nutrients detected (d = {len(nutrient_cols)}): {', '.join(nutrient_cols)}"
+    )
 
     df, d_plus_1 = cndpy.compute_vx(df_raw, nutrient_cols)
     var_df = cndpy.get_cumulative_variance(df, nutrient_cols)
     cubic_fits = cndpy.fit_cubic_inflections(var_df, nutrient_cols)
-    cutoff_result = cndpy.select_yield_cutoff(df, cubic_fits)
+    cutoff_result = cndpy.select_yield_cutoff(df, cubic_fits, rule=rule)
+    rule_table = cndpy.compare_cutoff_rules(df, cubic_fits)
+    tie_table = cndpy.tie_sensitivity(df, nutrient_cols, rule=rule)
+    report_warnings = []
+    if cutoff_result['warning']:
+        report_warnings.append(cutoff_result['warning'])
+    if tie_table['Tied yields in data'].iloc[0] and tie_table[['Cutoff', 'n1']].drop_duplicates().shape[0] > 1:
+        report_warnings.append(
+            "The result depends on how tied yields are ordered (see Table 4b): "
+            "cutoff/n1 differ between conventions."
+        )
 
     cutoff = cutoff_result['cutoff']
     high_df = cutoff_result['high_df']
     y_star_max = cutoff_result['y_star_ref']
-    if cutoff_result['warning']:
-        st.warning(f"⚠️ {cutoff_result['warning']}")
+    for _w in report_warnings:
+        st.warning(f"⚠️ {_w}")
 
     n_total = len(df)
     norms = cndpy.compute_norms(high_df, nutrient_cols)
     prop_low = cndpy.low_yield_proportion(n_total, len(high_df))
     critical_r2 = cndpy.critical_chi_square(prop_low, d_plus_1)
 
-    tab1, tab2, tab3, tab4 = st.tabs(["Generate CND Norms", "Real-time Diagnosis", "Graphs", "Thesis Norms"])
+    tab1, tab2, tab3, tab4 = st.tabs(["Generate CND Norms", "Single-Sample Diagnosis", "Graphs", "Reference Norms"])
 
     # ===================== TAB 1 =====================
     with tab1:
         st.subheader("Automatic CND Norms Generation")
 
         col_a, col_b, col_c = st.columns(3)
-        col_a.metric("Yield Cutoff (discrete, observed)", f"{cutoff:.3f} {yield_unit}")
-        col_b.metric("Low-yield Subpopulation", f"{prop_low*100:.1f}%  ({n_total - len(high_df)} / {n_total})")
-        col_c.metric(f"Critical CND r²  (χ², df={d_plus_1})", f"{critical_r2:.4f}")
+        col_a.metric("Discrete yield cutoff (observed yield)", f"{cutoff:.3f} {yield_unit}")
+        col_b.metric("High-yield subgroup n₁ (provisional if n₁ < 3(d+1))",
+                     f"{len(high_df)} / {n_total}  ({(1-prop_low)*100:.1f}%)")
+        col_c.metric(f"Critical CND r²  (χ² approximation, df={d_plus_1})", f"{critical_r2:.4f}")
+        st.caption(
+            f"Rule: {cndpy.RULE_LABELS[rule]} | d + 1 = {d_plus_1} components | "
+            f"minimum recommended n₁ = 3(d+1) = {3*d_plus_1} | "
+            f"critical value from the high-yield proportion n₁/n."
+        )
 
         # Per-nutrient inflection points (display formatting only)
         inf_rows = []
@@ -100,15 +132,20 @@ if uploaded:
             f"Reference Y\\* (mean of valid/in-context inflection points) = "
             f"**{y_star_max:.3f}** {yield_unit}  →  "
             f"Discrete yield cutoff = **{cutoff:.3f}** {yield_unit} "
-            f"(highest observed yield ≤ Y\\*)"
+            f"(highest observed yield ≤ Y\\*); all observations with yield ≥ cutoff form the high-yield subgroup."
         )
+
+        st.markdown("**Table 4a. The three cutoff rules on these data:**")
+        st.dataframe(rule_table.drop(columns=['Description']), use_container_width=True, hide_index=True)
+        st.markdown("**Table 4b. Sensitivity to the handling of tied yields:**")
+        st.dataframe(tie_table, use_container_width=True, hide_index=True)
 
         st.markdown("**CND Norms (High-Yield Subpopulation):**")
         st.dataframe(pd.DataFrame([norms]).T.rename(columns={0:'Value'}), use_container_width=True)
 
         if st.button("📄 Generate Full Report (PDF + Excel)", type="primary"):
             indices_df = cndpy.compute_indices(df, nutrient_cols, norms, critical_r2)
-            indices_df['Most_Limiting'] = cndpy.most_limiting_nutrient(indices_df, nutrient_cols)
+            indices_df['Most_Limiting'] = cndpy.largest_deviation_nutrient(indices_df, nutrient_cols)  # largest |I|
             indices_df['Rank_Limiting'] = indices_df.apply(
                 lambda row: cndpy.rank_limiting_nutrients(row, nutrient_cols), axis=1
             )
@@ -139,6 +176,9 @@ if uploaded:
                 cutoff=cutoff, yield_unit=yield_unit, d_plus_1=d_plus_1,
                 critical_r2=critical_r2, cubic_fits=cubic_fits, norms=norms,
                 indices_df=indices_df, prop_low=prop_low,
+                y_star_ref=y_star_max, rule_label=cndpy.RULE_LABELS[rule],
+                rule_table=rule_table, tie_table=tie_table,
+                warnings=report_warnings, n_input=n_input,
             )
             st.download_button(
                 label="📥 Download PDF Report",
@@ -152,6 +192,9 @@ if uploaded:
                 cutoff=cutoff, yield_unit=yield_unit, d_plus_1=d_plus_1,
                 critical_r2=critical_r2, cubic_df=cubic_df, norms=norms,
                 indices_df=indices_df,
+                y_star_ref=y_star_max, rule_label=cndpy.RULE_LABELS[rule],
+                rule_table=rule_table, tie_table=tie_table,
+                warnings=report_warnings, n_input=n_input,
             )
             st.download_button(
                 label="📥 Download Excel File",
@@ -160,18 +203,20 @@ if uploaded:
                 mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
             )
 
-            st.success("✅ PDF and Excel reports generated (Tables 1–3)!")
+            st.success("✅ PDF and Excel reports generated (Report Tables 1–4)!")
 
     # ===================== TAB 2 =====================
     with tab2:
-        st.subheader("🔬 Real-time Diagnosis")
+        st.subheader("🔬 Single-Sample Diagnosis (statistical imbalance relative to the norms above)")
         st.markdown(
-            "Enter foliar nutrient concentrations (% dry matter) for the sample to diagnose. "
-            "Default values are the **dataset means** — a balanced specimen near the "
-            "population centre should give a low CND r²."
+            "Enter foliar nutrient concentrations (% dry matter) for one sample. Default values are the "
+            "**compositional centre of the high-yield subgroup** (the inverse clr of the norms V\\*, "
+            "not the arithmetic means), which gives r² ≈ 0 up to rounding. The result describes "
+            "distance from these norms; it is not a validated agronomic diagnosis or a fertilizer recommendation."
         )
 
-        dataset_means = {col: round(float(df_raw[col].mean()), 3) for col in nutrient_cols}
+        dataset_means = {col: round(v, 3) for col, v in cndpy.compositional_center(norms, nutrient_cols).items()
+                         if col != 'R'}
 
         cols_input = st.columns(len(nutrient_cols))
         sample_data = {}
@@ -185,6 +230,11 @@ if uploaded:
                     format="%.3f"
                 )
 
+        sample_sum = sum(sample_data.values())
+        if sample_sum >= 100:
+            st.error(f"The nutrient concentrations sum to {sample_sum:.3f} % (>= 100 %): the filling value "
+                     "would not be positive. Please correct the inputs.")
+            st.stop()
         sample_df = pd.DataFrame([sample_data])
         sample_vx, _ = cndpy.compute_vx(sample_df, nutrient_cols)
         sample_indices_df = cndpy.compute_indices(sample_vx, nutrient_cols, norms, critical_r2)
@@ -199,14 +249,16 @@ if uploaded:
         m1, m2, m3 = st.columns(3)
         m1.metric("CND r²", f"{r2_val:.3f}")
         m2.metric("Critical r² (χ², df={})".format(d_plus_1), f"{critical_r2:.4f}")
-        m3.metric("Diagnosis", "✅ Balanced" if balanced else "⚠️ Imbalanced")
+        m3.metric("Classification", "✅ Within norms" if balanced else "⚠️ Outside norms")
 
         if balanced:
-            st.success(f"✅ Nutrient balance — high yield potential  "
-                       f"(r² = {r2_val:.3f} < {critical_r2:.4f})")
+            st.success(f"Within the norms (r² = {r2_val:.3f} < {critical_r2:.4f}); "
+                       "relative to these norms only.")
         else:
-            st.error(f"⚠️ Nutrient imbalance  "
-                     f"(r² = {r2_val:.3f} ≥ {critical_r2:.4f})")
+            st.error(f"Outside the norms (r² = {r2_val:.3f} ≥ {critical_r2:.4f}); "
+                     "relative to these norms only.")
+        if cutoff_result['small_n1']:
+            st.warning("These norms are provisional (n₁ < 3(d+1)); interpret the classification with caution.")
 
         st.divider()
 
@@ -222,10 +274,12 @@ if uploaded:
         rank_df['|Value|'] = rank_df['Value'].abs().round(4)
         rank_df['Value'] = rank_df['Value'].round(4)
         rank_df['Status'] = rank_df['Value'].apply(
-            lambda v: 'Excess' if v > 0 else 'Deficiency'
+            lambda v: 'Above norm' if v > 0 else 'Below norm'
         )
 
-        st.markdown("**Limiting-nutrient ranking** (highest |I_X| = most limiting):")
+        st.markdown("**Ranking by standardized deviation** (largest |I_X| first; this is distance from the "
+                    "norms, not an established deficiency or a predicted fertilizer response; every index "
+                    "depends on all the other components):")
         st.dataframe(rank_df, use_container_width=True, hide_index=True)
 
         with st.expander("Raw index values (JSON)"):
@@ -297,7 +351,12 @@ if uploaded:
 
     # ===================== TAB 4 =====================
     with tab4:
-        st.subheader("Thesis Norms")
+        st.subheader("Reference Norms (published; for consultation)")
+        st.caption(
+            "Consultation only: these are published norms for the crops, tissues, stages and conditions of the "
+            "cited studies (Magallanes-Quintanar et al., 2004, nopal cladodes; Magallanes-Quintanar et al., 2006, "
+            "maize). They are not used by Tabs 1 to 3 and should not be applied to other crops or conditions."
+        )
         st.json(norms_tesis)
 
 else:

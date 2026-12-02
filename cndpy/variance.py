@@ -21,7 +21,9 @@ def sort_by_yield(df: pd.DataFrame) -> pd.DataFrame:
     return out.reset_index(drop=True)
 
 
-def get_cumulative_variance(df: pd.DataFrame, nutrient_cols: list[str]) -> pd.DataFrame:
+def get_cumulative_variance(
+    df: pd.DataFrame, nutrient_cols: list[str], tie_policy: str = 'file_order'
+) -> pd.DataFrame:
     """
     Eq. [8] Khiari et al. (2001):
       fi(VX) = Var(VX of n1 obs)  /  Var(VX of n2 obs)
@@ -31,13 +33,36 @@ def get_cumulative_variance(df: pd.DataFrame, nutrient_cols: list[str]) -> pd.Da
     The yield_cut assigned to iteration i is the yield of the LAST (lowest)
     observation in the HIGH group (df_sorted.iloc[i], 0-indexed), matching
     Table 1 of Khiari (where the 5th iteration is labelled with 8.21 Mg ha-1).
+
+    ``tie_policy`` controls how observations with the same yield are treated:
+
+    * ``'file_order'`` (default): every observation is a partition boundary and
+      ties are ordered by their position in the source file (reproduces all
+      numbers of the manuscript; result depends on file order when yields tie);
+    * ``'together'``: partitions are only placed between DISTINCT yield values,
+      so tied observations always stay in the same group and the result does
+      not depend on file order. Without tied yields both policies coincide.
     """
+    if tie_policy not in ('file_order', 'together'):
+        raise ValueError("tie_policy must be 'file_order' or 'together'")
     df_sorted = sort_by_yield(df)
     n = len(df_sorted)
+    yields_arr = df_sorted['yield'].values
     results = []
     # i is the size of the HIGH group: starts at 2 (need ≥2 for variance),
     # stops at n-2 (need ≥2 in LOW group)
     for i in range(2, n - 1):
+        if tie_policy == 'together' and yields_arr[i - 1] == yields_arr[i]:
+            continue   # boundary would split tied observations
+        if tie_policy == 'together':
+            # label = yield of the observation just above the lowest tied block
+            # of the high group (identical to iloc[i-2] when there are no ties)
+            j = i - 1
+            while j > 0 and yields_arr[j - 1] == yields_arr[i - 1]:
+                j -= 1
+            label_yield = yields_arr[max(j - 1, 0)]
+        else:
+            label_yield = yields_arr[i - 2]
         high = df_sorted.iloc[:i]       # n1 = i obs (highest yields)
         low  = df_sorted.iloc[i:]       # n2 = n-i obs
         for vcol in [f'V_{col}' for col in nutrient_cols] + ['V_R']:
@@ -60,7 +85,7 @@ def get_cumulative_variance(df: pd.DataFrame, nutrient_cols: list[str]) -> pd.Da
             # to 6 significant figures. Using iloc[i-1] shifts every cubic fit
             # by one observation and silently corrupts the inflection points.
             results.append({
-                'yield_cut': df_sorted['yield'].iloc[i - 2],
+                'yield_cut': label_yield,
                 'nut': vcol,
                 'f_i': ratio
             })

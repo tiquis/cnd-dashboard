@@ -2,7 +2,8 @@
 
 A row is excluded before the clr transformation when it has
 
-* a missing value in the yield column or in any nutrient column,
+* a missing, non-numeric or infinite value in the yield column or in any
+  nutrient column,
 * a zero or negative yield or nutrient concentration, or
 * nutrient concentrations that sum to 100 % of dry matter or more (the
   filling value R_d = 100 - sum(nutrients) would then be <= 0 and the clr
@@ -21,6 +22,8 @@ import numpy as np
 import pandas as pd
 
 SRC_COL = "_src_order"
+MIN_NUTRIENTS = 2   # d >= 2 nutrients (d + 1 >= 3 components incl. the filling value)
+MIN_VALID_ROWS = 6  # smallest n for which the cumulative variance ratio is defined
 
 
 def validate_input(
@@ -34,6 +37,10 @@ def validate_input(
     ``fraction_excluded`` and ``excluded`` (a DataFrame with columns
     ``row`` (1-based position in the file data rows) and ``reason``).
     """
+    if len(nutrient_cols) < MIN_NUTRIENTS:
+        raise ValueError(
+            f"At least {MIN_NUTRIENTS} nutrient columns are required (got {len(nutrient_cols)})."
+        )
     required = [yield_col] + list(nutrient_cols)
     missing_cols = [c for c in required if c not in df.columns]
     if missing_cols:
@@ -49,6 +56,8 @@ def validate_input(
             reasons.setdefault(int(i), []).append(text)
 
     flag(values.isna().any(axis=1), "missing or non-numeric value")
+    flag(~np.isfinite(values.to_numpy(dtype=float, na_value=np.nan)).all(axis=1)
+         & ~values.isna().any(axis=1), "infinite value")
     flag((values.fillna(1) <= 0).any(axis=1), "zero or negative value")
     flag(values[list(nutrient_cols)].sum(axis=1, skipna=False) >= 100,
          "nutrient concentrations sum to >= 100 %")
