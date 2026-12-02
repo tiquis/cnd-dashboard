@@ -1,11 +1,11 @@
 # CND Dashboard
 
-**An Open-Source Interactive Tool for Automated Computation of Compositional Nutrient Diagnosis Norms and Real-Time Foliar Diagnosis in Crops**
+**An Open-Source Interactive Tool for Automated Computation of Compositional Nutrient Diagnosis Norms and Nutrient Imbalance Assessment**
 
 [![Streamlit App](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://cnd-dashboard.streamlit.app/)
 ![Python](https://img.shields.io/badge/Python-3.10%2B-blue)
 ![License](https://img.shields.io/badge/License-MIT-green)
-![Version](https://img.shields.io/badge/Version-14-orange)
+![Version](https://img.shields.io/badge/Version-1.2.0-orange)
 
 ---
 
@@ -40,10 +40,10 @@ $$Y^* = -\frac{b}{3a}$$
 - Computes the critical χ² threshold from the exact low-yield proportion
 - Generates downloadable **PDF and Excel reports** with three publication-style tables:
 - **Table 1:** Cubic-fit coefficients (*a*, *b*, *c*, *d*), *R*², and inflection-point yield *Y*\* for all nutrient expressions
-- **Table 2:** CND norms and optimum nutrient concentration ranges for the high-yield subpopulation
+- **Table 2:** CND norms and reference nutrient concentration ranges (mean +/- SD of the high-yield subgroup) for the high-yield subpopulation
 - **Table 3:** clr values, nutrient indices (*I*_X), CND *r*², balance classification, and limiting-nutrient ranking for all observations
 
-### Tab 2 — Real-Time Diagnosis
+### Tab 2 — Single-Sample Diagnosis
 - Manual entry of foliar nutrient concentrations (% dry matter)
 - **Default values = dataset means**, providing an immediate sanity check (a specimen at the population centre should produce a low CND *r*²)
 - Displays three summary metrics: CND *r*², critical *r*², and balance classification
@@ -218,7 +218,7 @@ cnd-dashboard/
 
 If you use CND Dashboard in your research, please cite the accompanying paper (under review):
 
-> Magallanes-Quintanar, R.; Valdez-Cepeda, R.D. CND Dashboard: An Open-Source Interactive Tool for Automated Computation of Compositional Nutrient Diagnosis Norms and Real-Time Foliar Diagnosis in Crops. *Computers and Electronics in Agriculture* (under review).
+> Magallanes-Quintanar, R.; Valdez-Cepeda, R.D. CND Dashboard: An Open-Source Interactive Tool for Automated Computation of Compositional Nutrient Diagnosis Norms and Nutrient Imbalance Assessment. *Computers and Electronics in Agriculture* (under review).
 
 And the methodological references:
 
