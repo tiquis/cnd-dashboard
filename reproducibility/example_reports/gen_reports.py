@@ -1,7 +1,13 @@
 import sys, pandas as pd, numpy as np
-import os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')); HERE=os.path.dirname(os.path.abspath(__file__))
+import os; HERE=os.path.dirname(os.path.abspath(__file__))
+ROOT=HERE
+while not os.path.isdir(os.path.join(ROOT,'cndpy')) and os.path.dirname(ROOT)!=ROOT: ROOT=os.path.dirname(ROOT)
+sys.path.insert(0, ROOT)  # finds cndpy in the repository root or the supplementary folder
 import cndpy
-src, tag, unit = sys.argv[1], sys.argv[2], sys.argv[3]
+# usage: python gen_reports.py [csv] [tag] [unit]; defaults: nopal.csv in the root, tag nopal, unit kg plant-1
+src = sys.argv[1] if len(sys.argv)>1 else os.path.join(ROOT,'nopal.csv')
+tag = sys.argv[2] if len(sys.argv)>2 else 'nopal'
+unit = sys.argv[3] if len(sys.argv)>3 else 'kg plant⁻¹'
 rule='mean_all'
 df_raw=pd.read_csv(src)
 nut=[c for c in df_raw.select_dtypes(include=np.number).columns if c!='yield']
