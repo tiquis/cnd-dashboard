@@ -1,0 +1,3 @@
+values: 222 | within 0.005: 221 | max abs diff among these: 0.00498
+ iteration quantity  printed  recalculated  abs_diff  within_0.005
+        26    FC_VP    85.06       95.0643 10.004314         False

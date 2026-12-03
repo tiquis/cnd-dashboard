@@ -1,7 +1,8 @@
+import os
 """Cubic-fit R2 of the cumulative variance ratio, 332-record historical dataset, with bootstrap CIs."""
 import sys; sys.path.insert(0,'.')
 from common import *
-d=pd.read_csv(os.path.join(HERE,'boltz332.csv') if len(sys.argv)<2 else sys.argv[1])
+d=pd.read_csv(os.path.join(os.path.dirname(os.path.abspath(__file__)),'boltz332.csv')) if len(sys.argv)<2 else pd.read_csv(sys.argv[1])
 def fit(df):
     dd,_=cndpy.compute_vx(df.copy(),NUT)
     return fit_cubic_inflections(cndpy.get_cumulative_variance(dd,NUT),NUT)

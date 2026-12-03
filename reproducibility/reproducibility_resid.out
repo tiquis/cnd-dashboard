@@ -1,0 +1,14 @@
+== nopal
+N   n=33 R2=0.988 maxabsres=7.40 runs=13 (exp 17.4, z=-1.56) lag1=0.08 fit_range=[3.2,99.0] decreasing
+P   n=33 R2=0.992 maxabsres=5.08 runs=15 (exp 16.8, z=-0.65) lag1=-0.13 fit_range=[30.1,99.5] decreasing
+K   n=33 R2=0.983 maxabsres=6.52 runs=8 (exp 17.4, z=-3.34) lag1=0.41 fit_range=[27.1,101.3] decreasing
+Ca  n=33 R2=0.993 maxabsres=5.87 runs=15 (exp 16.8, z=-0.65) lag1=-0.17 fit_range=[11.0,99.9] non-monotone
+Mg  n=33 R2=0.992 maxabsres=6.08 runs=10 (exp 17.4, z=-2.63) lag1=0.57 fit_range=[8.9,101.0] non-monotone
+R   n=33 R2=0.971 maxabsres=0.46 runs=9 (exp 17.5, z=-3.00) lag1=0.13 fit_range=[97.1,100.1] decreasing
+== maize
+N   n=69 R2=0.993 maxabsres=6.06 runs=13 (exp 35.3, z=-5.44) lag1=0.79 fit_range=[0.8,101.9] non-monotone
+P   n=69 R2=0.987 maxabsres=6.74 runs=10 (exp 32.9, z=-6.01) lag1=0.86 fit_range=[15.7,98.6] non-monotone
+K   n=69 R2=0.988 maxabsres=6.33 runs=12 (exp 34.9, z=-5.66) lag1=0.47 fit_range=[15.2,99.2] non-monotone
+Ca  n=69 R2=0.995 maxabsres=2.99 runs=19 (exp 35.3, z=-3.98) lag1=0.67 fit_range=[40.0,100.9] non-monotone
+Mg  n=69 R2=0.992 maxabsres=6.15 runs=13 (exp 34.9, z=-5.41) lag1=0.82 fit_range=[1.0,101.4] non-monotone
+R   n=69 R2=0.985 maxabsres=7.62 runs=15 (exp 35.4, z=-4.97) lag1=0.53 fit_range=[35.9,103.5] decreasing
